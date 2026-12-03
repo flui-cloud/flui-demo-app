@@ -1,23 +1,31 @@
 # #flui-managed
 # syntax=docker/dockerfile:1.6
 
+ARG NODE_IMAGE=node:24.23.0-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+
 # ─── Stage 1: builder ──────────────────────────────────────────────────────
-FROM node:24-alpine AS builder
+FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
-COPY package.json package-lock.json* ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # ─── Stage 2: runner ───────────────────────────────────────────────────────
-FROM node:24-alpine AS runner
+FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV NODE_OPTIONS="--max-old-space-size=128 --max-semi-space-size=8"
 
-RUN addgroup --system --gid 1001 nodejs \
+# The app runs on node alone: npm, npx and corepack carry their own
+# dependencies, and their vulnerabilities, into an image that never calls them.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+ && addgroup --system --gid 1001 nodejs \
  && adduser --system --uid 1001 nest
 
 COPY --from=builder --chown=nest:nodejs /app/dist ./dist
