@@ -31,8 +31,8 @@ metadata:
     - sse
     - composed
   license: MIT
-  version: '0.1.0'
-  maintainedAt: '2026-06-29'
+  version: '0.1.1'
+  maintainedAt: '2026-12-03'
   links:
     source: https://github.com/flui-cloud/flui-demo-app
   ratings:
@@ -169,7 +169,7 @@ spec:
       image:
         registry: docker.io
         repository: library/nats
-        tag: '2.10-alpine'
+        tag: '2.15-alpine'
       startCommand: 'nats-server --jetstream --store_dir=/data --http_port=8222'
       ports:
         - name: client
@@ -218,7 +218,7 @@ spec:
       image:
         registry: ghcr.io
         repository: flui-cloud/flui-demo-app
-        tag: '0.1.0'
+        tag: '0.1.1'
       ports:
         - name: http
           internal: 3000
